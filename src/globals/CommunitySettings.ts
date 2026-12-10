@@ -6,7 +6,15 @@ export const CommunitySettings: GlobalConfig = {
   admin: { group: 'Community Operations' },
   access: { read: adminOrApprovedMember, update: isAdmin },
   fields: [
-    { name: 'whatsappInviteURL', type: 'text', label: 'Official WhatsApp invitation URL' },
+    {
+      name: 'whatsappInviteURL',
+      type: 'text',
+      label: 'Official WhatsApp invitation URL',
+      admin: {
+        description:
+          'Shown only to approved members. In the WhatsApp group settings, turn on "Approve new members" so nobody can join with a shared link without your approval.',
+      },
+    },
     {
       name: 'joiningInstructions',
       type: 'textarea',

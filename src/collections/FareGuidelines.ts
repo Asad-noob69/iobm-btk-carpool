@@ -6,6 +6,8 @@ export const FareGuidelines: CollectionConfig = {
   admin: {
     group: 'Community Operations',
     useAsTitle: 'route',
+    description:
+      'Ride fares set by the administrators. Only fares marked Published are shown to approved members.',
     defaultColumns: ['route', 'suggestedFare', 'fareBasis', 'effectiveDate', 'published'],
   },
   access: { create: isAdmin, delete: isAdmin, read: adminOrApprovedMember, update: isAdmin },

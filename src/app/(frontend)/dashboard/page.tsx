@@ -141,6 +141,11 @@ export default async function DashboardPage() {
               Complete profile <ArrowRight size={16} />
             </Link>
           )}
+          {status === 'additional-info' && (
+            <Link href="/verification" className="button-primary shrink-0">
+              Update application <ArrowRight size={16} />
+            </Link>
+          )}
         </div>
         {application?.adminMessage && (
           <div className="mt-5 rounded-xl bg-white/70 p-4 text-sm">
@@ -161,6 +166,10 @@ export default async function DashboardPage() {
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
                 {settings?.joiningInstructions ||
                   'Use the official invitation and introduce yourself using your approved profile name.'}
+              </p>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
+                An administrator accepts your request to join. Please do not share this link,
+                because people who are not verified are removed from the group.
               </p>
               {settings?.whatsappInviteURL ? (
                 <a

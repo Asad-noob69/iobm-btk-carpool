@@ -198,9 +198,11 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | 'en' | 'en'[];
   globals: {
+    'community-guidelines': CommunityGuideline;
     'community-settings': CommunitySetting;
   };
   globalsSelect: {
+    'community-guidelines': CommunityGuidelinesSelect<false> | CommunityGuidelinesSelect<true>;
     'community-settings': CommunitySettingsSelect<false> | CommunitySettingsSelect<true>;
   };
   locale: 'en';
@@ -375,6 +377,8 @@ export interface MemberApplication {
   };
   status: 'submitted' | 'under-review' | 'additional-info' | 'approved' | 'rejected' | 'suspended';
   adminMessage?: string | null;
+  whatsappGroup?: ('not-joined' | 'in-group' | 'removed') | null;
+  whatsappAction?: ('none' | 'waiting-to-join' | 'remove-from-group') | null;
   guidelinesAccepted: boolean;
   verificationConsent: boolean;
   privacyConsent: boolean;
@@ -940,6 +944,8 @@ export interface MemberApplicationsSelect<T extends boolean = true> {
       };
   status?: T;
   adminMessage?: T;
+  whatsappGroup?: T;
+  whatsappAction?: T;
   guidelinesAccepted?: T;
   verificationConsent?: T;
   privacyConsent?: T;
@@ -1173,6 +1179,40 @@ export interface PayloadLlmInstructionsSelect<T extends boolean = true> {
   updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "community-guidelines".
+ */
+export interface CommunityGuideline {
+  id: string;
+  introduction?: string | null;
+  rules?:
+    | {
+        title: string;
+        description: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "community-guidelines_select".
+ */
+export interface CommunityGuidelinesSelect<T extends boolean = true> {
+  introduction?: T;
+  rules?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

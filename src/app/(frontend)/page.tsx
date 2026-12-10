@@ -8,12 +8,16 @@ import {
   Check,
   GraduationCap,
   MessageSquareWarning,
+  ScrollText,
   ShieldCheck,
-  Sparkles,
   UserRoundCheck,
   UsersRound,
 } from 'lucide-react'
 import { SiteFooter, SiteHeader } from '@/components/site-header'
+import { getGuidelines } from '@/lib/guidelines'
+
+// Rebuilt when an administrator edits the guidelines; the timer is a fallback.
+export const revalidate = 300
 
 const steps = [
   ['01', 'Register online', 'Create your member account with basic contact details.'],
@@ -37,7 +41,8 @@ const eligible = [
   ],
 ]
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { rules } = await getGuidelines()
   return (
     <>
       <SiteHeader />
@@ -79,7 +84,6 @@ export default function HomePage() {
               </div>
             </div>
             <div className="relative mx-auto w-full max-w-lg">
-              <div className="absolute -left-8 -top-8 size-32 rounded-full bg-blue-200/60 blur-3xl" />
               <div className="card relative overflow-hidden p-3 shadow-2xl shadow-blue-950/10">
                 <div className="rounded-2xl bg-slate-950 p-7 text-white">
                   <div className="flex items-center justify-between">
@@ -96,8 +100,8 @@ export default function HomePage() {
                     </div>
                     <div className="rounded-xl border border-white/10 bg-white/5 p-4">
                       <Banknote className="text-blue-400" />
-                      <p className="mt-6 text-2xl font-semibold">Fair</p>
-                      <p className="mt-1 text-xs text-slate-400">Published guidelines</p>
+                      <p className="mt-6 text-2xl font-semibold">Fare</p>
+                      <p className="mt-1 text-xs text-slate-400">Set by administrators</p>
                     </div>
                     <div className="col-span-2 flex items-center gap-4 rounded-xl border border-white/10 bg-white/5 p-4">
                       <span className="grid size-11 place-items-center rounded-full bg-blue-500/15 text-blue-400">
@@ -168,37 +172,32 @@ export default function HomePage() {
         <section id="guidelines" className="section grid items-center gap-14 lg:grid-cols-2">
           <div>
             <div className="eyebrow">
-              <Sparkles size={16} /> Community standards
+              <ScrollText size={16} /> Community guidelines
             </div>
             <h2 className="mt-5 text-4xl font-semibold tracking-[-0.035em] text-slate-950">
               Reliability and respect are not optional.
             </h2>
             <p className="mt-5 text-base leading-7 text-slate-600">
-              Members agree to follow published fare guidance, honor confirmed commitments,
-              communicate respectfully, and put safety first.
+              Every member agrees to these rules before joining. Fares and guidelines are set by
+              the community administrators.
             </p>
             <Link
               className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-blue-700"
-              href="/terms"
+              href="/guidelines"
             >
               Read full community guidelines <ArrowRight size={16} />
             </Link>
           </div>
           <div className="card divide-y divide-slate-100 p-2">
-            {[
-              'Respect agreed and published fare guidance',
-              'Honor confirmed rides or communicate changes early',
-              'Never share another member’s private information',
-              'Report safety issues through the confidential portal',
-            ].map((item) => (
-              <div
-                key={item}
-                className="flex items-center gap-4 p-4 text-sm font-medium text-slate-700"
-              >
-                <span className="grid size-8 place-items-center rounded-full bg-emerald-50 text-emerald-700">
-                  <Check size={16} />
+            {rules.slice(0, 4).map((rule, index) => (
+              <div key={rule.title} className="flex items-start gap-4 p-4">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-blue-50 text-xs font-bold text-blue-700">
+                  {index + 1}
                 </span>
-                {item}
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-900">{rule.title}</p>
+                  <p className="mt-1 text-sm leading-6 text-slate-500">{rule.description}</p>
+                </div>
               </div>
             ))}
           </div>

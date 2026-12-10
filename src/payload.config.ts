@@ -15,6 +15,7 @@ import { FareGuidelines } from './collections/FareGuidelines'
 import { Complaints } from './collections/Complaints'
 import { ComplaintStatusHistory } from './collections/ComplaintStatusHistory'
 import { CommunitySettings } from './globals/CommunitySettings'
+import { CommunityGuidelines } from './globals/CommunityGuidelines'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -51,7 +52,7 @@ export default buildFigmaConfig({
     Folders,
     Tags,
   ],
-  globals: [CommunitySettings],
+  globals: [CommunityGuidelines, CommunitySettings],
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

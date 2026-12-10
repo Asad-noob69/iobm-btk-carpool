@@ -5,7 +5,7 @@ export default function TermsPage() {
     <>
       <SiteHeader />
       <main className="section prose-page">
-        <p className="eyebrow">Community guidelines</p>
+        <p className="eyebrow">Terms of use</p>
         <h1>Clear expectations for every member.</h1>
         <p>
           Carpool Connect is a verification and community-management service. It is not a
@@ -18,8 +18,12 @@ export default function TermsPage() {
         </p>
         <h2>Fares</h2>
         <p>
-          Follow the current community fare guidelines. Do not add unauthorized fees or misrepresent
-          the agreed cost.
+          Follow the fares set by the community administrators. Do not add unauthorized fees or
+          misrepresent the agreed cost. The full rules are on the{' '}
+          <a className="font-semibold text-blue-700" href="/guidelines">
+            community guidelines
+          </a>{' '}
+          page.
         </p>
         <h2>Respect and safety</h2>
         <p>

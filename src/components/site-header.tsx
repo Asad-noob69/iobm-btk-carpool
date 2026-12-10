@@ -5,7 +5,7 @@ export function Brand() {
   return (
     <Link
       href="/"
-      className="flex items-center gap-2.5 font-semibold tracking-tight text-slate-950"
+      className="flex shrink-0 items-center gap-2.5 whitespace-nowrap font-semibold tracking-tight text-slate-950"
     >
       <span className="grid size-9 place-items-center rounded-xl bg-blue-600 text-white shadow-sm">
         <CarFront size={19} strokeWidth={2.2} />
@@ -22,14 +22,14 @@ export function SiteHeader() {
         <Brand />
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex"
+          className="hidden items-center gap-7 whitespace-nowrap text-sm font-medium text-slate-600 lg:flex"
         >
           <Link href="/">Home</Link>
           <Link href="/#how-it-works">How it works</Link>
-          <Link href="/#guidelines">Community guidelines</Link>
+          <Link href="/guidelines">Community guidelines</Link>
           <Link href="/#contact">Contact</Link>
         </nav>
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 whitespace-nowrap lg:flex">
           <Link href="/login" className="button-secondary">
             Log in
           </Link>
@@ -37,7 +37,7 @@ export function SiteHeader() {
             Register
           </Link>
         </div>
-        <details className="relative md:hidden">
+        <details className="relative lg:hidden">
           <summary className="grid size-10 cursor-pointer list-none place-items-center rounded-xl border border-slate-200 text-slate-700">
             <Menu size={20} />
           </summary>
@@ -46,8 +46,8 @@ export function SiteHeader() {
               <Link className="rounded-lg px-3 py-2 hover:bg-slate-50" href="/#how-it-works">
                 How it works
               </Link>
-              <Link className="rounded-lg px-3 py-2 hover:bg-slate-50" href="/#guidelines">
-                Guidelines
+              <Link className="rounded-lg px-3 py-2 hover:bg-slate-50" href="/guidelines">
+                Community guidelines
               </Link>
               <Link className="rounded-lg px-3 py-2 hover:bg-slate-50" href="/#contact">
                 Contact
@@ -87,7 +87,7 @@ export function SiteFooter() {
         <div>
           <p className="text-sm font-semibold text-white">Community</p>
           <div className="mt-4 grid gap-3 text-sm">
-            <Link href="/#guidelines">Guidelines</Link>
+            <Link href="/guidelines">Community guidelines</Link>
             <Link href="/privacy">Privacy policy</Link>
             <Link href="/terms">Terms of use</Link>
           </div>

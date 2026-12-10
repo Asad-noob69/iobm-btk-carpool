@@ -105,6 +105,19 @@ export async function submitApplicationAction(
 
   try {
     const payload = await getPayloadClient()
+    const existing = await payload.find({
+      collection: 'member-applications',
+      where: { owner: { equals: user.id } },
+      limit: 1,
+      depth: 0,
+      user,
+      overrideAccess: false,
+    })
+    const previous = existing.docs[0]
+    if (previous && previous.status !== 'additional-info') {
+      return { error: 'Your application is already submitted. Check its status on your dashboard.' }
+    }
+
     const upload = await payload.create({
       collection: 'secure-files',
       data: { label: `${user.fullName} verification`, purpose: 'verification', owner: user.id },
@@ -118,37 +131,59 @@ export async function submitApplicationAction(
       overrideAccess: false,
     })
 
-    await payload.create({
-      collection: 'member-applications',
-      data: {
-        referenceNumber: 'pending',
-        owner: user.id,
-        applicantName: user.fullName,
-        contactNumber: user.mobile,
-        emailAddress: user.email,
-        residentialArea: text(data, 'residentialArea'),
-        category: text(data, 'category') as 'student',
-        affiliation: {
-          organization: text(data, 'organization'),
-          departmentOrTitle: text(data, 'departmentOrTitle'),
-          identityNumber: text(data, 'identityNumber'),
-          verificationDocument: upload.id,
-        },
-        commute: {
-          startingArea: text(data, 'startingArea'),
-          destination: text(data, 'destination'),
-          days: text(data, 'days'),
-          timings: text(data, 'timings'),
-          preference: text(data, 'preference') as 'both',
-        },
-        guidelinesAccepted: true,
-        verificationConsent: true,
-        privacyConsent: true,
-        status: 'submitted',
+    const details = {
+      residentialArea: text(data, 'residentialArea'),
+      category: text(data, 'category') as 'student',
+      affiliation: {
+        organization: text(data, 'organization'),
+        departmentOrTitle: text(data, 'departmentOrTitle'),
+        identityNumber: text(data, 'identityNumber'),
+        verificationDocument: upload.id,
       },
-      user,
-      overrideAccess: false,
-    })
+      commute: {
+        startingArea: text(data, 'startingArea'),
+        destination: text(data, 'destination'),
+        days: text(data, 'days'),
+        timings: text(data, 'timings'),
+        preference: text(data, 'preference') as 'both',
+      },
+    }
+
+    if (previous) {
+      // The administrators asked for more information: replace the details and
+      // send the application back into the review queue.
+      await payload.update({
+        collection: 'member-applications',
+        id: previous.id,
+        data: details,
+        user,
+        overrideAccess: false,
+      })
+      await payload.update({
+        collection: 'member-applications',
+        id: previous.id,
+        data: { status: 'submitted', adminMessage: '' },
+        overrideAccess: true,
+      })
+    } else {
+      await payload.create({
+        collection: 'member-applications',
+        data: {
+          referenceNumber: 'pending',
+          owner: user.id,
+          applicantName: user.fullName,
+          contactNumber: user.mobile,
+          emailAddress: user.email,
+          ...details,
+          guidelinesAccepted: true,
+          verificationConsent: true,
+          privacyConsent: true,
+          status: 'submitted',
+        },
+        user,
+        overrideAccess: false,
+      })
+    }
   } catch {
     return { error: 'We could not submit your application. Check the form and try again.' }
   }

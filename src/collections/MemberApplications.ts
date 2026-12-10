@@ -13,7 +13,14 @@ export const MemberApplications: CollectionConfig = {
   admin: {
     group: 'Community Operations',
     useAsTitle: 'referenceNumber',
-    defaultColumns: ['referenceNumber', 'applicantName', 'category', 'status', 'createdAt'],
+    defaultColumns: [
+      'referenceNumber',
+      'applicantName',
+      'category',
+      'status',
+      'whatsappAction',
+      'createdAt',
+    ],
   },
   access: {
     create: isMember,
@@ -23,12 +30,22 @@ export const MemberApplications: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
-      ({ data, req, operation }) => {
+      ({ data, originalDoc, req, operation }) => {
         if (operation === 'create' && req.user?.collection === 'users') {
           data.owner = req.user.id
           data.referenceNumber = `CC-${Date.now().toString(36).toUpperCase()}`
           data.status = 'submitted'
         }
+        // Tell the administrators what to do in the WhatsApp group. WhatsApp does
+        // not let a website add or remove people, so this list is their to-do.
+        const status = data.status ?? originalDoc?.status
+        const group = data.whatsappGroup ?? originalDoc?.whatsappGroup ?? 'not-joined'
+        data.whatsappAction =
+          (status === 'rejected' || status === 'suspended') && group === 'in-group'
+            ? 'remove-from-group'
+            : status === 'approved' && group === 'not-joined'
+              ? 'waiting-to-join'
+              : 'none'
         return data
       },
     ],
@@ -138,6 +155,36 @@ export const MemberApplications: CollectionConfig = {
       name: 'adminMessage',
       type: 'textarea',
       access: { create: isAdminField, update: isAdminField },
+    },
+    {
+      name: 'whatsappGroup',
+      label: 'WhatsApp group',
+      type: 'select',
+      defaultValue: 'not-joined',
+      options: [
+        { label: 'Not joined yet', value: 'not-joined' },
+        { label: 'In the group', value: 'in-group' },
+        { label: 'Removed from the group', value: 'removed' },
+      ],
+      access: { create: isAdminField, read: isAdminField, update: isAdminField },
+      admin: {
+        position: 'sidebar',
+        description:
+          'Set to "In the group" when you accept their join request, and to "Removed" after removing them.',
+      },
+    },
+    {
+      name: 'whatsappAction',
+      label: 'WhatsApp to-do',
+      type: 'select',
+      defaultValue: 'none',
+      options: [
+        { label: 'Nothing to do', value: 'none' },
+        { label: 'Approved, waiting to join', value: 'waiting-to-join' },
+        { label: 'Remove from the group', value: 'remove-from-group' },
+      ],
+      access: { create: () => false, read: isAdminField, update: () => false },
+      admin: { position: 'sidebar', readOnly: true },
     },
     { name: 'guidelinesAccepted', type: 'checkbox', required: true },
     { name: 'verificationConsent', type: 'checkbox', required: true },

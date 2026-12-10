@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { adminOrOwner } from '@/access/community'
+import { adminOrOwner, isAdminUser } from '@/access/community'
 
 export const SecureFiles: CollectionConfig = {
   slug: 'secure-files',
@@ -8,7 +8,7 @@ export const SecureFiles: CollectionConfig = {
     useAsTitle: 'label',
   },
   access: {
-    create: ({ req }) => req.user?.collection === 'users' || req.user?.collection === 'admins',
+    create: ({ req }) => req.user?.collection === 'users' || isAdminUser(req.user),
     delete: adminOrOwner(),
     read: adminOrOwner(),
     update: adminOrOwner(),
@@ -29,7 +29,7 @@ export const SecureFiles: CollectionConfig = {
       relationTo: 'users',
       required: true,
       index: true,
-      access: { create: ({ req }) => req.user?.collection === 'admins', update: () => false },
+      access: { create: ({ req }) => isAdminUser(req.user), update: () => false },
     },
     {
       name: 'purpose',

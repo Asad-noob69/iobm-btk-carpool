@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { adminOrOwner, isAdmin } from '@/access/community'
+import { adminOrOwner, isAdmin, isAdminUser } from '@/access/community'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -34,7 +34,7 @@ export const Users: CollectionConfig = {
       ],
       access: {
         create: () => false,
-        update: ({ req }) => req.user?.collection === 'admins',
+        update: ({ req }) => isAdminUser(req.user),
       },
       admin: { position: 'sidebar' },
     },
