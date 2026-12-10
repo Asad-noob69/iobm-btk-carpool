@@ -1,0 +1,11 @@
+{
+  "title": "IOBM-BTK CARPOOL",
+  "description": "A trusted carpool community for Bahria Town Karachi students and professionals to verify membership, access fare guidelines, join WhatsApp, and report concerns.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

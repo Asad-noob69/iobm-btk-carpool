@@ -1,6 +1,8 @@
 import path from 'path'
-import { buildFigmaConfig } from '@payloadcms/figma'
-import { mcpPlugin } from '@payloadcms/plugin-mcp'
+import { buildConfig } from 'payload'
+import { mongooseAdapter } from '@payloadcms/db-mongodb'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { en as adminLanguage } from '@payloadcms/translations/languages/en'
 import { fileURLToPath } from 'url'
 import { Admins } from './collections/Admins'
@@ -20,7 +22,11 @@ import { CommunityGuidelines } from './globals/CommunityGuidelines'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-export default buildFigmaConfig({
+export default buildConfig({
+  secret: process.env.PAYLOAD_SECRET || '',
+  db: mongooseAdapter({ url: process.env.DATABASE_URI || process.env.MONGODB_URI || '' }),
+  editor: lexicalEditor(),
+  serverURL: process.env.NEXT_PUBLIC_SITE_URL || '',
   admin: {
     user: Admins.slug,
     constrainWidth: true,
@@ -61,6 +67,14 @@ export default buildFigmaConfig({
     fallback: true,
     defaultLocale: 'en',
   },
-  plugins: [mcpPlugin({})],
-  figma: {},
+  plugins: [
+    vercelBlobStorage({
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+      enabled: !!process.env.BLOB_READ_WRITE_TOKEN,
+      // ID cards are served only through Payload's access checks; the random
+      // suffix keeps the stored file address from being guessed.
+      addRandomSuffix: true,
+      collections: { media: true, 'secure-files': true },
+    }),
+  ],
 })
