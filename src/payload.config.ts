@@ -67,13 +67,12 @@ export default buildConfig({
     fallback: true,
     defaultLocale: 'en',
   },
-  plugins: [
+  // Payload 4 takes storage adapters under `storage`, not `plugins`. Each upload
+  // already gets its own unique object folder, so no random suffix is needed.
+  storage: [
     vercelBlobStorage({
       token: process.env.BLOB_READ_WRITE_TOKEN,
       enabled: !!process.env.BLOB_READ_WRITE_TOKEN,
-      // ID cards are served only through Payload's access checks; the random
-      // suffix keeps the stored file address from being guessed.
-      addRandomSuffix: true,
       collections: { media: true, 'secure-files': true },
     }),
   ],
