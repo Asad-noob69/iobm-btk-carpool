@@ -7,3 +7,4 @@ pub
 .env.local
 AGENTS.md
 CLAUDE.md
+.vercel
